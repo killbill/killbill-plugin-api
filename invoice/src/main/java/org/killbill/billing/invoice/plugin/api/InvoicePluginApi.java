@@ -38,6 +38,29 @@ public interface InvoicePluginApi {
      */
     AdditionalItemsResult getAdditionalInvoiceItems(Invoice invoice, boolean dryRun, Iterable<PluginProperty> properties, InvoiceContext context);
 
+    /**
+     * Returns additional invoice items (credits, etc.) to be added to a DRAFT invoice while it is being committed
+     * <p>
+     * This is invoked when a DRAFT invoice is explicitly committed through the invoice user api. It is not invoked when
+     * Kill Bill generates an invoice, even if a DRAFT invoice is being reused and committed as part of that process
+     * (see {@link #getAdditionalInvoiceItems(Invoice, boolean, Iterable, InvoiceContext)} in that case), nor when a
+     * parent invoice is automatically committed.
+     * <p>
+     * The additional items are persisted atomically with the transition to COMMITTED. The same restrictions as for
+     * {@link #getAdditionalInvoiceItems(Invoice, boolean, Iterable, InvoiceContext)} apply regarding the type of items
+     * which can be returned.
+     * <p>
+     * By default, no additional items are added.
+     *
+     * @param invoice    the invoice that is being committed, in its current state (i.e. its status is still DRAFT)
+     * @param properties plugin properties
+     * @param context    the invoice context
+     * @return the additional invoice items to add to the invoice, or null if there are none
+     */
+    default AdditionalItemsResult getAdditionalInvoiceItemsOnCommit(final Invoice invoice, final Iterable<PluginProperty> properties, final InvoiceContext context) {
+        return null;
+    }
+
     InvoiceGroupingResult getInvoiceGrouping(Invoice invoice, boolean dryRun, Iterable<PluginProperty> properties, InvoiceContext context);
 
     OnSuccessInvoiceResult onSuccessCall(InvoiceContext context, Iterable<PluginProperty> properties);
